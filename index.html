@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Privat</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<style>:root{color-scheme:light dark}body{font:17px/1.5 system-ui,sans-serif;margin:40px 20px}</style></head>
+<body><p id="t"></p><script>
+(async()=>{
+ const sag=x=>document.getElementById('t').textContent=x;
+ let k=location.hash.match(/^#k=([\w-]{43})$/)?.[1];
+ try{k??=localStorage.getItem('k')}catch{}
+ if(!k)return sag('Diese Seite ist privat. Bitte öffne sie über den vollständigen Link.');
+ let b;
+ try{const r=await fetch('d.bin',{cache:'no-cache'});if(!r.ok)throw 0;b=new Uint8Array(await r.arrayBuffer())}
+ catch{return sag('Die Seite konnte nicht geladen werden. Bitte versuche es noch einmal.')}
+ let h;
+ try{
+  const s=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+  h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},s,b.slice(12)));
+ }catch{return sag('Diese Seite ist privat. Bitte öffne sie über den vollständigen Link.')}
+ try{localStorage.setItem('k',k)}catch{}
+ document.open();document.write(h);document.close();
+})();
+</script></body></html>
